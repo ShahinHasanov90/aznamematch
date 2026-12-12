@@ -9,7 +9,7 @@ Reads the regenerated parquet (``aznamematch generate``) and writes ``hf/build/`
     README.md                                -- dataset card (hf/README.md)
     stats.json                               -- row counts, label balance, file SHA-256
 
-The split comes from ``eval.runner.entity_disjoint_split`` (the same function the benchmark
+The split comes from ``eval.split.entity_disjoint_split`` (the same function the benchmark
 uses) and the export asserts its counts against the committed ``results/results.json``, so
 the published train/test sets are byte-for-byte the ones every reported number came from.
 Synthetic DOB / ID-number fields of canonical identities are NOT exported (not needed for
@@ -28,7 +28,7 @@ from pathlib import Path
 import pandas as pd
 
 from aznamematch.config import REPO_ROOT, get, load_config
-from aznamematch.eval.runner import entity_disjoint_split
+from aznamematch.eval.split import entity_disjoint_split
 
 OUT = REPO_ROOT / "hf" / "build"
 

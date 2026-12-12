@@ -97,8 +97,12 @@ Seed `20260618`, `test_fraction = 0.6`. All counts are produced by `scripts/expo
 | `pairs` / train | 1046 |
 | `pairs` / test | 1592 |
 | dropped (easy negatives straddling the entity split) | 355 |
-| surfaces | <!-- STATS:surfaces --> |
-| homoglyph_v1 | <!-- STATS:homoglyph_v1 --> |
+| surfaces | 18336 |
+| homoglyph_v1 | 150 |
+
+Label balance is 1499 positive / 1494 negative over all pairs. The split drops only easy
+negatives, so it shifts the balance: train has 612 positive / 434 negative, test has
+887 positive / 705 negative.
 
 ## Construction
 
