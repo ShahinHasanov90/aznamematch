@@ -174,7 +174,7 @@ RegressionV1 and is trained on the `train` split only.
 ## Provenance and privacy
 
 - **100% synthetic.** Component banks are invented, plausible AZ/RU forms; they are not
-  copied from any registry, customs or government data, sanctions list or public-figure list.
+  copied from any real-world registry, sanctions list or public-figure list.
 - A denylist of well-known real full names blocks accidental reproduction of public figures.
   It is a guard, not a guarantee: with common AZ given names and surname roots, a generated
   full name can coincide with a real person's name by chance. No record describes any real
