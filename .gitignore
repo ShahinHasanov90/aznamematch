@@ -35,3 +35,4 @@ results/run_*/
 # Allow the committed inspectable artifacts despite the rules above.
 !data/sample/
 !data/adversarial/
+hf/build/
