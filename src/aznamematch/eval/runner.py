@@ -58,21 +58,16 @@ def _perf(matcher, pairs: list[tuple[str, str]], sample: int) -> dict[str, float
     }
 
 
-def run_benchmark(config_path: str | None = None) -> dict[str, Any]:
-    cfg = load_config(config_path or str(REPO_ROOT / "configs" / "benchmark.yaml"))
-    seed = int(get(cfg, "seed"))
-    chosen = float(get(cfg, "chosen_threshold", 0.5))
-    perf_sample = int(get(cfg, "perf_sample", 300))
-    prob_names = set(get(cfg, "probabilistic", []))
 
-    pairs_path = REPO_ROOT / get(cfg, "paths.pairs")
-    df = pd.read_parquet(pairs_path).reset_index(drop=True)
+def entity_disjoint_split(df: pd.DataFrame, seed: int, test_frac: float) -> list[str]:
+    """Deterministic entity-disjoint split label per pair row: ``train`` | ``test`` | ``drop``.
 
-    # Entity-disjoint, deterministic train/test split: partition canonical ENTITIES (not pair
-    # rows) so no test entity's surfaces are ever seen during RegressionV1 training. Positives
-    # have id1==id2 (one entity) so they stay whole; easy negatives whose two entities land on
-    # opposite sides are dropped; synthetic hard negatives (unique ids per pair) get a coin.
-    test_frac = float(get(cfg, "split.test_fraction", 0.6))
+    Partitions canonical ENTITIES (not pair rows) so no test entity's surfaces are ever seen
+    during RegressionV1 training. Positives have id1==id2 (one entity) so they stay whole;
+    easy negatives whose two entities land on opposite sides are dropped; synthetic hard
+    negatives (unique ids per pair) get a coin. Shared by the benchmark runner and the
+    Hugging Face export so the published splits are exactly the benchmarked ones.
+    """
     ent_rng = np.random.default_rng(seed)
     canonical_entity_ids = sorted(
         {i for i in pd.concat([df["id1"], df["id2"]]) if str(i).startswith("E")})
@@ -86,6 +81,21 @@ def run_benchmark(config_path: str | None = None) -> dict[str, Any]:
             split.append(("test" if ta else "train") if ta == tb else "drop")
         else:  # synthetic hard negative
             split.append("test" if hn_rng.random() < test_frac else "train")
+    return split
+
+
+def run_benchmark(config_path: str | None = None) -> dict[str, Any]:
+    cfg = load_config(config_path or str(REPO_ROOT / "configs" / "benchmark.yaml"))
+    seed = int(get(cfg, "seed"))
+    chosen = float(get(cfg, "chosen_threshold", 0.5))
+    perf_sample = int(get(cfg, "perf_sample", 300))
+    prob_names = set(get(cfg, "probabilistic", []))
+
+    pairs_path = REPO_ROOT / get(cfg, "paths.pairs")
+    df = pd.read_parquet(pairs_path).reset_index(drop=True)
+
+    test_frac = float(get(cfg, "split.test_fraction", 0.6))
+    split = entity_disjoint_split(df, seed, test_frac)
     df = df.assign(_split=split)
     test_df = df[df["_split"] == "test"].drop(columns="_split").reset_index(drop=True)
     train_df = df[df["_split"] == "train"].drop(columns="_split").reset_index(drop=True)

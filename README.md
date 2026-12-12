@@ -76,6 +76,11 @@ and provenance:
 [`docs/dataset_schema.md`](docs/dataset_schema.md). Generation methodology and related-work
 positioning: [`docs/methodology.md`](docs/methodology.md).
 
+**Hugging Face:** the frozen v1.0 dataset, with the exact entity-disjoint train/test split
+used above, is at [`Shahin90/aznamematch`](https://huggingface.co/datasets/Shahin90/aznamematch)
+(`load_dataset("Shahin90/aznamematch", "pairs")`). It is exported by
+`scripts/export_hf.py`, which fails if its split counts differ from `results/results.json`.
+
 > ⚠️ **The cross-script cell distribution is engineered, not natural.** Pairs are stratified
 > across script-pair cells (AZ-RU / AZ-EN / RU-EN / same) so each is large and label-balanced
 > enough for stable per-cell metrics — these proportions are a controlled experimental design,
